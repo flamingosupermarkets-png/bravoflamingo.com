@@ -79,7 +79,7 @@
     function done(){f.hidden=true;var x=document.getElementById('rwDone');x.hidden=false;x.focus();if(window.gtag)gtag('event','sign_up',{method:'rewards_pembroke'})}
     if(!MC||!MC.action){done();return}
     var ph=g('phone').value.replace(/\D/g,'').slice(-10);
-    var p={u:MC.u,id:MC.id,f_id:MC.f_id,EMAIL:g('email').value.trim(),FNAME:g('first').value.trim(),LNAME:g('last').value.trim(),MMERGE8:g('zip').value.trim(),PHONE:ph,tags:MC.tag};
+    var p={u:MC.u,id:MC.id,f_id:MC.f_id,EMAIL:g('email').value.trim(),FNAME:g('first').value.trim(),LNAME:g('last').value.trim(),MMERGE8:g('zip').value.trim(),PHONE:ph.slice(0,3)+'-'+ph.slice(3,6)+'-'+ph.slice(6),tags:MC.tag};
     if(g('optSms').checked){p['SMSPHONE']=ph;p['SMSPHONE[country]']='US';p['mc-SMSPHONE-ack']='true'}
     var cb='mcCb'+Date.now(),q=Object.keys(p).map(function(k){return encodeURIComponent(k)+'='+encodeURIComponent(p[k])}).join('&');
     var s=document.createElement('script'),to=setTimeout(function(){cleanup();fail()},15000);
