@@ -43,13 +43,11 @@
     <div class="f"><label for="last"><span class="en">Last name</span><span class="es">Apellido</span></label><input id="last" autocomplete="family-name"></div>
   </div>
   <div class="f"><label for="phone"><span class="en">Mobile phone</span><span class="es">Celular</span> <span class="req" aria-hidden="true">*</span></label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-required="true"></div>
-  <div class="f"><label for="email"><span class="en">Email</span><span class="es">Correo electrónico</span></label><input id="email" type="email" autocomplete="email"></div>
-  <div class="row2">
-    <div class="f"><label for="zip"><span class="en">ZIP code</span><span class="es">Código postal</span></label><input id="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code"></div>
-    <div class="f"><label for="bmonth"><span class="en">Birthday month</span><span class="es">Mes de cumpleaños</span></label><select id="bmonth"><option value=""></option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option></select></div>
-  </div>
-  <div class="chk"><input type="checkbox" id="optSms"><label for="optSms"><span class="en">Text me Bravo Flamingo deals at the number above (up to 4 msgs/month). Msg &amp; data rates may apply. Reply STOP to cancel, HELP for help. Consent isn't a condition of purchase.</span><span class="es">Envíenme ofertas de Bravo Flamingo por texto (hasta 4 mensajes al mes). Pueden aplicar cargos. Responde STOP para cancelar, HELP para ayuda. No es condición de compra.</span></label></div>
-  <div class="chk"><input type="checkbox" id="optEmail"><label for="optEmail"><span class="en">Email me the weekly ad and member specials.</span><span class="es">Envíenme por correo las ofertas semanales y especiales.</span></label></div>
+  <div class="f"><label for="email"><span class="en">Email</span><span class="es">Correo electrónico</span> <span class="req" aria-hidden="true">*</span></label><input id="email" type="email" autocomplete="email" required aria-required="true"></div>
+  <div class="f"><label for="zip"><span class="en">ZIP code</span><span class="es">Código postal</span></label><input id="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code"></div>
+  <div aria-hidden="true" style="position:absolute;left:-5000px"><input type="text" id="hp" tabindex="-1" value="" autocomplete="off"></div>
+  <div class="chk"><input type="checkbox" id="optSms"><label for="optSms"><span class="en">Text me deals too. Flamingo Supermarket &amp; Eatery - By providing your phone number and checking the box, you agree to receive promotional and marketing messages, notifications, and customer service communications from Flamingo Supermarket &amp; Eatery. Message and data rates may apply. Consent is not a condition of purchase. Message frequency varies. Text HELP for help. Text STOP to cancel.</span><span class="es">Envíenme ofertas por texto también. Flamingo Supermarket &amp; Eatery - Al dar tu número y marcar la casilla, aceptas recibir mensajes promocionales y de marketing, notificaciones y comunicaciones de servicio al cliente de Flamingo Supermarket &amp; Eatery. Pueden aplicar cargos por mensajes y datos. El consentimiento no es condición de compra. La frecuencia de mensajes varía. Envía HELP para ayuda. Envía STOP para cancelar.</span> <a href="http://eepurl.com/jqotk2"><span class="en">See terms</span><span class="es">Ver términos</span></a>, <a href="http://eepurl.com/jqotjs"><span class="en">Privacy policy</span><span class="es">Política de privacidad</span></a>.</label></div>
+  <p class="small"><span class="en">By joining you'll get the weekly ad and member specials by email. Unsubscribe anytime.</span><span class="es">Al unirte recibirás las ofertas semanales y especiales por correo. Puedes darte de baja cuando quieras.</span></p>
   <p class="err" id="rwErr" role="alert" hidden></p>
   <button class="btn btn-pink" type="submit" id="rwBtn" style="width:100%;justify-content:center"><span class="en">Join Bravo Flamingo Rewards</span><span class="es">Unirme a Bravo Flamingo Rewards</span></button>
   <p class="small" style="margin-top:10px"><span class="en">By joining you agree to our <a href='privacy.html'>privacy policy</a>. We never sell your information.</span><span class="es">Al unirte aceptas nuestra <a href='privacy.html'>política de privacidad</a>. Nunca vendemos tu información.</span></p>
@@ -66,21 +64,32 @@
 </div></section>
 <script>
 (function(){
-  var EP="";
+  var MC={"action": "flamingosupermarket.us9.list-manage.com", "u": "a093814adca501cb0d8b6d6e5", "id": "e0ce2a244a", "f_id": "00bd50e1f0", "tag": "11841935"};
   var f=document.getElementById('rwForm'),err=document.getElementById('rwErr'),btn=document.getElementById('rwBtn');
   function es(){return document.documentElement.getAttribute('lang')==='es'}
+  function fail(m){btn.disabled=false;err.textContent=m||(es()?'Problema de conexión. Intenta otra vez.':'Connection problem. Please try again.');err.hidden=false}
   f.addEventListener('submit',function(e){e.preventDefault();err.hidden=true;
     var g=function(i){return document.getElementById(i)},bad=null;
     if(!g('first').value.trim()){bad=g('first')}
     else if(g('phone').value.replace(/\D/g,'').length<10){bad=g('phone')}
-    else if(g('email').value&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g('email').value)){bad=g('email')}
+    else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g('email').value.trim())){bad=g('email')}
     ['first','phone','email'].forEach(function(i){g(i).setAttribute('aria-invalid',g(i)===bad?'true':'false')});
     if(bad){err.textContent=es()?'Revisa el campo marcado.':'Please check the highlighted field.';err.hidden=false;bad.focus();return}
-    var d={first:g('first').value.trim(),last:g('last').value.trim(),phone:g('phone').value.replace(/\D/g,'').slice(-10),email:g('email').value.trim(),zip:g('zip').value.trim(),bmonth:g('bmonth').value,
-      optSms:g('optSms').checked?'Yes':'No',optEmail:g('optEmail').checked?'Yes':'No',store:'Pembroke',tag:'Pembroke signups',lang:document.documentElement.getAttribute('lang'),src:new URLSearchParams(location.search).get('utm_source')||'website'};
+    if(g('hp').value){return}
     function done(){f.hidden=true;var x=document.getElementById('rwDone');x.hidden=false;x.focus();if(window.gtag)gtag('event','sign_up',{method:'rewards_pembroke'})}
-    if(!EP){done();return}
-    btn.disabled=true;fetch(EP,{method:'POST',body:JSON.stringify(d)}).then(function(){done()}).catch(function(){btn.disabled=false;err.textContent=es()?'Problema de conexión. Intenta otra vez.':'Connection problem. Please try again.';err.hidden=false});
+    if(!MC||!MC.action){done();return}
+    var ph=g('phone').value.replace(/\D/g,'').slice(-10);
+    var p={u:MC.u,id:MC.id,f_id:MC.f_id,EMAIL:g('email').value.trim(),FNAME:g('first').value.trim(),LNAME:g('last').value.trim(),MMERGE8:g('zip').value.trim(),PHONE:ph,tags:MC.tag};
+    if(g('optSms').checked){p['SMSPHONE']=ph;p['SMSPHONE[country]']='US';p['mc-SMSPHONE-ack']='true'}
+    var cb='mcCb'+Date.now(),q=Object.keys(p).map(function(k){return encodeURIComponent(k)+'='+encodeURIComponent(p[k])}).join('&');
+    var s=document.createElement('script'),to=setTimeout(function(){cleanup();fail()},15000);
+    function cleanup(){clearTimeout(to);try{delete window[cb]}catch(_){window[cb]=undefined};s.remove()}
+    window[cb]=function(r){cleanup();
+      if(r&&r.result==='success'){done();return}
+      var m=(r&&r.msg||'')+'';
+      if(/already subscribed/i.test(m)){done();return}
+      fail(m.replace(/<[^>]+>/g,'').replace(/^\d+ - /,'')||null)};
+    btn.disabled=true;s.src='https://'+MC.action+'/subscribe/post-json?'+q+'&c='+cb;s.onerror=function(){cleanup();fail()};document.body.appendChild(s);
   });
 })();
 </script></main>
